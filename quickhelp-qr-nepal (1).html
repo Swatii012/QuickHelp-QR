@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickHelp QR Nepal – Smart Emergency Assistance</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f8;color:#222;font-size:15px;min-height:100vh}
+a{text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#c0392b,#922b21);color:white;padding:14px 16px}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.header-brand small{font-size:10px;opacity:0.8;letter-spacing:1.5px;text-transform:uppercase;display:block}
+.header-brand strong{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.header-actions{display:flex;gap:8px;align-items:center}
+#langSel{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.4);border-radius:6px;padding:5px 8px;font-size:12px;cursor:pointer}
+#langSel option{color:#222;background:white}
+.panic-btn{background:white;color:#c0392b;border:none;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:800;letter-spacing:0.5px}
+.search-box{width:100%;border:none;border-radius:8px;padding:10px 14px;font-size:14px;outline:none;color:#222}
+.location-bar{margin-top:8px;font-size:12px;opacity:0.8;display:flex;gap:8px;align-items:center}
+.qr-badge{background:rgba(255,255,255,0.25);padding:2px 10px;border-radius:10px;font-size:11px}
+
+/* ALERT */
+.alert-banner{margin:12px;background:#fff8e1;border:1.5px solid #f39c12;border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.alert-banner span{font-size:18px;flex-shrink:0}
+
+/* SECTION LABEL */
+.section-label{font-size:11px;color:#999;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:14px 16px 8px}
+
+/* QUICK CALL GRID */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px}
+.quick-card{border-radius:12px;padding:14px 12px;display:flex;align-items:center;gap:12px;border:1.5px solid transparent}
+.quick-card .q-icon{font-size:26px;flex-shrink:0}
+.quick-card .q-label{font-size:13px;font-weight:700}
+.quick-card .q-num{font-size:20px;font-weight:900}
+.qc-police{background:#fadbd8;border-color:#e74c3c;color:#922b21}
+.qc-amb{background:#fdebd0;border-color:#e67e22;color:#a04000}
+.qc-fire{background:#fdedec;border-color:#c0392b;color:#7b241c}
+.qc-tourist{background:#d6eaf8;border-color:#2980b9;color:#1a5276}
+
+/* CATEGORY LIST */
+.cat-list{display:flex;flex-direction:column;gap:8px;margin:0 12px 12px}
+.cat-item{background:white;border:1.5px solid #eee;border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:background 0.15s,border-color 0.15s}
+.cat-item:hover{border-color:#c0392b22;background:#fdfafa}
+.cat-item .c-icon{font-size:28px;flex-shrink:0}
+.cat-item .c-info{flex:1}
+.cat-item .c-name{font-weight:700;font-size:14px}
+.cat-item .c-sub{font-size:12px;color:#888;margin-top:2px}
+.cat-item .c-arrow{color:#ccc;font-size:20px;flex-shrink:0}
+
+/* AI CHATBOT BUTTON */
+.ai-btn{display:block;margin:8px 12px;background:linear-gradient(135deg,#7d3c98,#6c3483);color:white;border:none;border-radius:12px;padding:16px;font-size:15px;font-weight:700;width:calc(100% - 24px);text-align:center}
+.ai-btn:hover{opacity:0.92}
+
+/* DETAIL VIEW */
+#detail-view{display:none;flex-direction:column;min-height:100vh}
+.detail-header{color:white;padding:14px 16px}
+.back-btn{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.35);border-radius:8px;padding:6px 14px;font-size:13px;margin-bottom:10px;display:inline-block}
+.detail-title{font-size:21px;font-weight:800;margin-top:4px}
+.detail-sub{font-size:13px;opacity:0.82;margin-top:3px}
+.contacts-list{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.contact-card{background:white;border:1px solid #eee;border-radius:12px;padding:14px 16px}
+.contact-name{font-weight:700;font-size:15px;color:#222}
+.contact-note{font-size:12px;color:#888;margin-top:3px}
+.contact-actions{display:flex;gap:8px;margin-top:12px}
+.call-btn{flex:1;color:white;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;text-align:center;display:block}
+.copy-btn{background:#f4f6f8;color:#555;border:1px solid #ddd;border-radius:8px;padding:11px 16px;font-size:13px;border:none;background:#eee}
+.share-btn{background:#e8f5e9;color:#2e7d32;border:none;border-radius:8px;padding:11px 14px;font-size:13px}
+
+/* PANIC MODE */
+#panic-view{display:none;position:fixed;inset:0;background:#0d0000;z-index:9999;padding:24px 16px;overflow-y:auto}
+.panic-header{text-align:center;margin-bottom:28px}
+.panic-title{color:#ff4444;font-size:24px;font-weight:900;letter-spacing:1px}
+.panic-sub{color:rgba(255,255,255,0.5);font-size:12px;margin-top:4px}
+.panic-exit{margin-top:10px;background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:5px 16px;font-size:13px}
+.panic-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:380px;margin:0 auto}
+.panic-card{border-radius:16px;padding:24px 12px;text-align:center;display:block;text-decoration:none;border:2.5px solid transparent}
+.panic-emoji{font-size:46px;display:block;margin-bottom:10px}
+.panic-lbl{font-size:15px;font-weight:900;color:white;display:block}
+.panic-num{font-size:28px;font-weight:900;display:block;margin-top:6px;opacity:0.85}
+.pc-police{background:#7b241c;border-color:#e74c3c}
+.pc-amb{background:#784212;border-color:#e67e22}
+.pc-fire{background:#641e16;border-color:#c0392b}
+.pc-women{background:#4a235a;border-color:#9b59b6}
+.panic-footer{text-align:center;color:rgba(255,255,255,0.35);font-size:12px;margin-top:20px}
+
+/* AI CHAT VIEW */
+#ai-view{display:none;flex-direction:column;min-height:100vh}
+.ai-header{background:linear-gradient(135deg,#7d3c98,#6c3483);color:white;padding:14px 16px}
+.ai-header .back-btn{background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:6px 14px;font-size:13px;margin-bottom:8px}
+.ai-header-title{font-size:20px;font-weight:800}
+.ai-header-sub{font-size:12px;opacity:0.8;margin-top:2px}
+.chat-area{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:calc(100vh - 200px)}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5}
+.msg-bot{background:white;border:1px solid #eee;align-self:flex-start;border-radius:4px 14px 14px 14px}
+.msg-user{background:#7d3c98;color:white;align-self:flex-end;border-radius:14px 14px 4px 14px}
+.msg-typing{background:white;border:1px solid #eee;align-self:flex-start;border-radius:4px 14px 14px 14px;padding:12px 16px;color:#999;font-size:13px}
+.chat-input-area{padding:12px;background:white;border-top:1px solid #eee;display:flex;gap:8px;position:sticky;bottom:0}
+.chat-input{flex:1;border:1.5px solid #ddd;border-radius:10px;padding:10px 14px;font-size:14px;outline:none;font-family:inherit}
+.chat-input:focus{border-color:#7d3c98}
+.send-btn{background:#7d3c98;color:white;border:none;border-radius:10px;padding:10px 16px;font-size:18px}
+.quick-prompts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+.qp-btn{background:#f0e6f6;color:#6c3483;border:1px solid #c39bd3;border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer}
+
+</style>
+</head>
+<body>
+
+<!-- ========== MAIN VIEW ========== -->
+<div id="main-view">
+  <div class="header">
+    <div class="header-top">
+      <div class="header-brand">
+        <small>Nepal Smart Emergency</small>
+        <strong>QuickHelp QR</strong>
+      </div>
+      <div class="header-actions">
+        <select id="langSel" onchange="switchLang(this.value)">
+          <option value="en">🇬🇧 EN</option>
+          <option value="ne">🇳🇵 NE</option>
+          <option value="hi">🇮🇳 HI</option>
+        </select>
+        <button class="panic-btn" onclick="showPanic()">🆘 PANIC</button>
+      </div>
+    </div>
+    <input class="search-box" id="searchBox" placeholder="Search emergency services..." oninput="filterSearch(this.value)">
+    <div class="location-bar">
+      <span>📍 <span id="locText">Kathmandu, Nepal</span></span>
+      <span class="qr-badge">✅ QR Scanned</span>
+    </div>
+  </div>
+
+  <div class="alert-banner">
+    <span>⚠️</span>
+    <div><strong id="alertTitle">Active Alert:</strong> <span id="alertBody">Landslide warning in Sindhupalchok district. Stay away from river banks.</span></div>
+  </div>
+
+  <div class="section-label" id="lbl-quick">QUICK CALL</div>
+  <div class="quick-grid">
+    <a href="tel:100" class="quick-card qc-police">
+      <span class="q-icon">🚔</span>
+      <div><div class="q-label" id="ql-police">Police</div><div class="q-num">100</div></div>
+    </a>
+    <a href="tel:102" class="quick-card qc-amb">
+      <span class="q-icon">🚑</span>
+      <div><div class="q-label" id="ql-amb">Ambulance</div><div class="q-num">102</div></div>
+    </a>
+    <a href="tel:101" class="quick-card qc-fire">
+      <span class="q-icon">🔥</span>
+      <div><div class="q-label" id="ql-fire">Fire Brigade</div><div class="q-num">101</div></div>
+    </a>
+    <a href="tel:1144" class="quick-card qc-tourist">
+      <span class="q-icon">🧑‍✈️</span>
+      <div><div class="q-label" id="ql-tourist">Tourist Police</div><div class="q-num">1144</div></div>
+    </a>
+  </div>
+
+  <div class="section-label" id="lbl-all">ALL CATEGORIES</div>
+  <div class="cat-list" id="catList"></div>
+
+  <button class="ai-btn" onclick="showAI()">🤖 AI Emergency Assistant</button>
+
+
+</div>
+
+<!-- ========== DETAIL VIEW ========== -->
+<div id="detail-view">
+  <div class="detail-header" id="detailHeader">
+    <button class="back-btn" onclick="backToMain()">← Back</button>
+    <div class="detail-title" id="detailTitle"></div>
+    <div class="detail-sub" id="detailSub"></div>
+  </div>
+  <div class="contacts-list" id="contactsList"></div>
+</div>
+
+<!-- ========== PANIC VIEW ========== -->
+<div id="panic-view">
+  <div class="panic-header">
+    <div class="panic-title">🚨 PANIC MODE</div>
+    <div class="panic-sub">EMERGENCY MODE ACTIVE — TAP TO CALL</div>
+    <button class="panic-exit" onclick="hidePanic()">✕ Exit Panic Mode</button>
+  </div>
+  <div class="panic-grid">
+    <a href="tel:100" class="panic-card pc-police">
+      <span class="panic-emoji">🚔</span>
+      <span class="panic-lbl">POLICE</span>
+      <span class="panic-num">100</span>
+    </a>
+    <a href="tel:102" class="panic-card pc-amb">
+      <span class="panic-emoji">🚑</span>
+      <span class="panic-lbl">AMBULANCE</span>
+      <span class="panic-num">102</span>
+    </a>
+    <a href="tel:101" class="panic-card pc-fire">
+      <span class="panic-emoji">🔥</span>
+      <span class="panic-lbl">FIRE</span>
+      <span class="panic-num">101</span>
+    </a>
+    <a href="tel:1145" class="panic-card pc-women">
+      <span class="panic-emoji">👩‍⚕️</span>
+      <span class="panic-lbl">WOMEN SOS</span>
+      <span class="panic-num">1145</span>
+    </a>
+  </div>
+  <div class="panic-footer">Tap any button to call immediately • Hold phone firmly</div>
+</div>
+
+<!-- ========== AI CHAT VIEW ========== -->
+<div id="ai-view">
+  <div class="ai-header">
+    <button class="back-btn" onclick="backToMain()">← Back</button>
+    <div class="ai-header-title">🤖 AI Emergency Assistant</div>
+    <div class="ai-header-sub">Describe your emergency — I'll guide you instantly</div>
+  </div>
+  <div class="quick-prompts">
+    <button class="qp-btn" onclick="sendQuick('I met with an accident')">🚗 Accident</button>
+    <button class="qp-btn" onclick="sendQuick('There is a fire nearby')">🔥 Fire nearby</button>
+    <button class="qp-btn" onclick="sendQuick('I need blood urgently')">🩸 Need blood</button>
+    <button class="qp-btn" onclick="sendQuick('I am lost while trekking')">🏔 Lost trekking</button>
+    <button class="qp-btn" onclick="sendQuick('There is an earthquake')">🌍 Earthquake</button>
+    <button class="qp-btn" onclick="sendQuick('I need women safety help')">👩 Women safety</button>
+  </div>
+  <div class="chat-area" id="chatArea">
+    <div class="msg msg-bot">🙏 Namaste! I am your QuickHelp QR Emergency Assistant.<br><br>Tell me your emergency situation and I will:<br>• Suggest immediate actions<br>• Give you emergency contact numbers<br>• Provide safety instructions<br><br>Type below or tap a quick option above.</div>
+  </div>
+  <div class="chat-input-area">
+    <input class="chat-input" id="chatInput" placeholder="Describe your emergency..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const CATS = [
+  {id:'medical',icon:'🚑',color:'#c0392b',bg:'#fadbd8',label:'Medical Emergency',sub:'Hospitals, Ambulance, Blood Bank',
+   contacts:[
+    {name:'Ambulance (National)',num:'102',note:'Free 24/7'},
+    {name:'Bir Hospital Emergency',num:'01-4221119',note:'Kathmandu'},
+    {name:'Tribhuvan University Hospital',num:'01-4412303',note:'Kathmandu'},
+    {name:'BPKIHS Hospital',num:'025-525555',note:'Dharan'},
+    {name:'Nepal Red Cross Blood Bank',num:'01-4228094',note:'Kathmandu'},
+    {name:'Patan Hospital',num:'01-5522266',note:'Lalitpur'},
+  ]},
+  {id:'police',icon:'👮',color:'#1a5276',bg:'#d6eaf8',label:'Nepal Police',sub:'Emergency, Stations, Tourist Police',
+   contacts:[
+    {name:'Nepal Police (Emergency)',num:'100',note:'National 24/7'},
+    {name:'Tourist Police Kathmandu',num:'01-4247041',note:'Thamel'},
+    {name:'Women & Child Service Center',num:'01-4412122',note:'Kathmandu'},
+    {name:'Cyber Crime Bureau',num:'01-4412722',note:'National'},
+    {name:'Missing Person Help',num:'01-4226361',note:'Kathmandu HQ'},
+  ]},
+  {id:'fire',icon:'🔥',color:'#922b21',bg:'#fdedec',label:'Fire & Rescue',sub:'Fire Brigade, Rescue Teams',
+   contacts:[
+    {name:'Fire Brigade (National)',num:'101',note:'24/7'},
+    {name:'Kathmandu Fire Station',num:'01-4221177',note:''},
+    {name:'Pokhara Fire Station',num:'061-522222',note:''},
+    {name:'Emergency Rescue Nepal',num:'01-4444000',note:''},
+  ]},
+  {id:'disaster',icon:'🌍',color:'#6e2f1a',bg:'#fdebd0',label:'Disaster Management',sub:'Earthquake, Flood, Landslide',
+   contacts:[
+    {name:'NDRRMA (National Auth.)',num:'01-4200389',note:'Disaster Authority'},
+    {name:'Disaster Response Center',num:'01-4211912',note:'24/7'},
+    {name:'Nepal Army Rescue',num:'01-4211904',note:''},
+    {name:'Weather Alert (Met Dept)',num:'01-4415136',note:''},
+  ]},
+  {id:'women',icon:'👩',color:'#6c3483',bg:'#e8daef',label:'Women Safety',sub:'Helpline, Domestic Violence, SOS',
+   contacts:[
+    {name:'Women Helpline (National)',num:'1145',note:'Free 24/7'},
+    {name:'Women Rights Helpline',num:'01-4415839',note:''},
+    {name:'Domestic Violence Help',num:'1145',note:'Confidential'},
+    {name:'NHRC Women Cell',num:'01-4200800',note:''},
+  ]},
+  {id:'child',icon:'👶',color:'#2e86c1',bg:'#d6eaf8',label:'Child Protection',sub:'Child Helpline, Missing Child',
+   contacts:[
+    {name:'Child Helpline Nepal',num:'1098',note:'Free 24/7'},
+    {name:'Child Protection Bureau',num:'01-4224641',note:'Kathmandu'},
+    {name:'Missing Child (Police)',num:'100',note:'Nepal Police'},
+  ]},
+  {id:'tourist',icon:'🧳',color:'#117a65',bg:'#d5f5e3',label:'Tourist Assistance',sub:'Embassy, Translation, Lost Passport',
+   contacts:[
+    {name:'Tourist Police Thamel',num:'01-4247041',note:'Kathmandu'},
+    {name:'Nepal Tourism Board',num:'01-4256909',note:''},
+    {name:'Immigration (Lost Passport)',num:'01-4523590',note:''},
+    {name:'Himalayan Rescue Assoc.',num:'01-4440292',note:'Trekking SOS'},
+    {name:'CIWEC Travel Medicine',num:'01-4435232',note:''},
+  ]},
+  {id:'trek',icon:'🏔',color:'#1b4f72',bg:'#d6eaf8',label:'Trekking & Mountain',sub:'Everest, Annapurna, Helicopter SOS',
+   contacts:[
+    {name:'Himalayan Rescue Assoc.',num:'01-4440292',note:'Kathmandu'},
+    {name:'Namche Bazaar Hospital',num:'038-540203',note:'Everest Region'},
+    {name:'Air Dynasty Helicopter',num:'01-4465888',note:'Rescue Flights'},
+    {name:'Summit Air Rescue',num:'01-4487311',note:''},
+    {name:'ACAP Office Pokhara',num:'061-690912',note:'Annapurna Region'},
+  ]},
+  {id:'transport',icon:'🚗',color:'#7d6608',bg:'#fef9e7',label:'Transportation',sub:'Traffic, Road, Airport, Breakdown',
+   contacts:[
+    {name:'Traffic Police Kathmandu',num:'01-4226183',note:''},
+    {name:'TIA Airport Info',num:'01-4113001',note:'Tribhuvan Airport'},
+    {name:'Road Dept Emergency',num:'01-4211924',note:''},
+    {name:'Nepal Airlines',num:'01-4220757',note:''},
+  ]},
+  {id:'utility',icon:'⚡',color:'#784212',bg:'#fdebd0',label:'Utility Emergency',sub:'Electricity, Water, Gas, Telecom',
+   contacts:[
+    {name:'NEA Electricity Fault',num:'19103',note:'Nepal Electricity Auth.'},
+    {name:'KUKL Water Supply',num:'01-4413900',note:'Kathmandu'},
+    {name:'Gas Leakage (Fire Brigade)',num:'101',note:'24/7'},
+    {name:'Nepal Telecom Faults',num:'198',note:'24/7'},
+  ]},
+  {id:'govt',icon:'🏛',color:'#1c2833',bg:'#eaecee',label:'Government Services',sub:'Municipality, Ward, District Office',
+   contacts:[
+    {name:'Kathmandu Metro Office',num:'01-4221026',note:''},
+    {name:'District Admin (KTM)',num:'01-4412121',note:''},
+    {name:'PM Help Center',num:'1100',note:'Govt Helpline'},
+    {name:'Anti Corruption (CIAA)',num:'1064',note:''},
+  ]},
+];
+
+// ============ LANGUAGE ============
+const LANGS = {
+  en:{search:'Search emergency services...',quick:'QUICK CALL',all:'ALL CATEGORIES',police:'Police',amb:'Ambulance',fire:'Fire Brigade',tourist:'Tourist Police',back:'← Back'},
+  ne:{search:'आपतकालीन सेवा खोज्नुहोस्...',quick:'तुरुन्त सम्पर्क',all:'सबै श्रेणीहरू',police:'प्रहरी',amb:'एम्बुलेन्स',fire:'दमकल',tourist:'पर्यटक प्रहरी',back:'← फिर्ता'},
+  hi:{search:'आपातकालीन सेवाएँ खोजें...',quick:'त्वरित कॉल',all:'सभी श्रेणियाँ',police:'पुलिस',amb:'एम्बुलेंस',fire:'दमकल',tourist:'पर्यटक पुलिस',back:'← वापस'},
+};
+let curLang = 'en';
+
+function switchLang(l) {
+  curLang = l;
+  const L = LANGS[l];
+  document.getElementById('searchBox').placeholder = L.search;
+  document.getElementById('lbl-quick').textContent = L.quick;
+  document.getElementById('lbl-all').textContent = L.all;
+  document.getElementById('ql-police').textContent = L.police;
+  document.getElementById('ql-amb').textContent = L.amb;
+  document.getElementById('ql-fire').textContent = L.fire;
+  document.getElementById('ql-tourist').textContent = L.tourist;
+}
+
+// ============ RENDER CATEGORIES ============
+function renderCats(filter = '') {
+  const list = document.getElementById('catList');
+  const filtered = filter
+    ? CATS.filter(c => c.label.toLowerCase().includes(filter.toLowerCase()) || c.sub.toLowerCase().includes(filter.toLowerCase()))
+    : CATS;
+  list.innerHTML = filtered.map(c => `
+    <div class="cat-item" onclick="showCat('${c.id}')">
+      <span class="c-icon">${c.icon}</span>
+      <div class="c-info">
+        <div class="c-name" style="color:${c.color}">${c.label}</div>
+        <div class="c-sub">${c.sub}</div>
+      </div>
+      <span class="c-arrow">›</span>
+    </div>
+  `).join('');
+}
+renderCats();
+
+function filterSearch(v) { renderCats(v); }
+
+// ============ SHOW CATEGORY DETAIL ============
+function showCat(id) {
+  const c = CATS.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('main-view').style.display = 'none';
+  const dv = document.getElementById('detail-view');
+  dv.style.display = 'flex';
+  const dh = document.getElementById('detailHeader');
+  dh.style.background = `linear-gradient(135deg, ${c.color}, ${c.color}cc)`;
+  document.getElementById('detailTitle').textContent = c.icon + ' ' + c.label;
+  document.getElementById('detailSub').textContent = c.sub;
+
+  const cl = document.getElementById('contactsList');
+  cl.innerHTML = c.contacts.map(x => `
+    <div class="contact-card">
+      <div class="contact-name">${x.name}</div>
+      ${x.note ? `<div class="contact-note">${x.note}</div>` : ''}
+      <div class="contact-actions">
+        <a href="tel:${x.num}" class="call-btn" style="background:${c.color}">📞 Call ${x.num}</a>
+        <button class="copy-btn" onclick="copyNum('${x.num}', this)">📋 Copy</button>
+        <button class="share-btn" onclick="shareContact('${x.name}','${x.num}')">🔗</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ NAVIGATION ============
+function backToMain() {
+  document.getElementById('detail-view').style.display = 'none';
+  document.getElementById('ai-view').style.display = 'none';
+  document.getElementById('main-view').style.display = 'block';
+  document.getElementById('searchBox').value = '';
+  renderCats();
+}
+
+function showPanic() { document.getElementById('panic-view').style.display = 'block'; }
+function hidePanic() { document.getElementById('panic-view').style.display = 'none'; }
+
+function showAI() {
+  document.getElementById('main-view').style.display = 'none';
+  document.getElementById('ai-view').style.display = 'flex';
+}
+
+// ============ COPY & SHARE ============
+function copyNum(num, btn) {
+  navigator.clipboard.writeText(num).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✅ Copied';
+    btn.style.background = '#d5f5e3';
+    setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; }, 2000);
+  }).catch(() => {
+    prompt('Copy this number:', num);
+  });
+}
+
+function shareContact(name, num) {
+  if (navigator.share) {
+    navigator.share({ title: 'QuickHelp QR Nepal', text: `${name}: ${num}`, url: window.location.href });
+  } else {
+    copyNum(num, { innerHTML: '', style: {} });
+    alert('Number copied! Share it manually: ' + num);
+  }
+}
+
+// ============ AI CHAT ============
+const AI_RESPONSES = {
+  'accident': {
+    reply: '🚗 <strong>Road Accident — Immediate Steps:</strong><br><br>1️⃣ Stay calm, move to safety<br>2️⃣ Call <strong>Police: 100</strong><br>3️⃣ Call <strong>Ambulance: 102</strong><br>4️⃣ Do NOT move injured persons unless in danger<br>5️⃣ Turn on hazard lights & place warning triangles<br>6️⃣ Note vehicle numbers of others involved',
+    contacts: [{name:'Police',num:'100'},{name:'Ambulance',num:'102'}]
+  },
+  'fire': {
+    reply: '🔥 <strong>Fire Emergency — Immediate Steps:</strong><br><br>1️⃣ EVACUATE immediately — do not use lifts<br>2️⃣ Call <strong>Fire Brigade: 101</strong><br>3️⃣ Alert everyone nearby loudly<br>4️⃣ Close doors to slow fire spread<br>5️⃣ Stay low — smoke rises<br>6️⃣ Go to assembly point, do not go back inside',
+    contacts: [{name:'Fire Brigade',num:'101'},{name:'Police',num:'100'}]
+  },
+  'blood': {
+    reply: '🩸 <strong>Urgent Blood Required:</strong><br><br>1️⃣ Call <strong>Nepal Red Cross: 01-4228094</strong><br>2️⃣ Tell them: blood group, quantity needed, hospital name<br>3️⃣ Bir Hospital Blood Bank: 01-4221119<br>4️⃣ Post on social media for voluntary donors<br>5️⃣ Ask hospital to check their own blood bank stock',
+    contacts: [{name:'Red Cross Blood Bank',num:'01-4228094'},{name:'Bir Hospital',num:'01-4221119'}]
+  },
+  'trekking': {
+    reply: '🏔 <strong>Lost While Trekking:</strong><br><br>1️⃣ STOP moving — stay where you are<br>2️⃣ Call <strong>Himalayan Rescue: 01-4440292</strong><br>3️⃣ If no signal — blow whistle 3 times (distress signal)<br>4️⃣ Stay visible — use bright clothing or mirror flash<br>5️⃣ Stay warm & conserve phone battery<br>6️⃣ Your TIMS card has emergency contacts — check it',
+    contacts: [{name:'Himalayan Rescue',num:'01-4440292'},{name:'Tourist Police',num:'01-4247041'}]
+  },
+  'earthquake': {
+    reply: '🌍 <strong>Earthquake — Immediate Steps:</strong><br><br>1️⃣ DROP → COVER → HOLD ON<br>2️⃣ Get under sturdy table or doorframe<br>3️⃣ Stay away from windows & heavy objects<br>4️⃣ After shaking stops — evacuate to open area<br>5️⃣ Call <strong>NDRRMA: 01-4200389</strong><br>6️⃣ Expect aftershocks — do not re-enter damaged buildings',
+    contacts: [{name:'NDRRMA Disaster',num:'01-4200389'},{name:'Nepal Army Rescue',num:'01-4211904'}]
+  },
+  'women': {
+    reply: '👩 <strong>Women Safety Emergency:</strong><br><br>1️⃣ Call <strong>Women Helpline: 1145</strong> (Free, 24/7, Confidential)<br>2️⃣ If in immediate danger — call Police: 100<br>3️⃣ Move to a public, crowded place<br>4️⃣ Alert a trusted person of your location<br>5️⃣ Women & Child Service Center: 01-4412122',
+    contacts: [{name:'Women Helpline',num:'1145'},{name:'Police',num:'100'}]
+  },
+};
+
+function getAIResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('accident') || m.includes('crash') || m.includes('vehicle')) return AI_RESPONSES.accident;
+  if (m.includes('fire') || m.includes('burn') || m.includes('flame')) return AI_RESPONSES.fire;
+  if (m.includes('blood') || m.includes('rakt') || m.includes('khoon')) return AI_RESPONSES.blood;
+  if (m.includes('trek') || m.includes('lost') || m.includes('mountain') || m.includes('everest')) return AI_RESPONSES.trekking;
+  if (m.includes('earthquake') || m.includes('bhukamp') || m.includes('quake')) return AI_RESPONSES.earthquake;
+  if (m.includes('women') || m.includes('woman') || m.includes('mahila') || m.includes('safety') || m.includes('safe')) return AI_RESPONSES.women;
+  return {
+    reply: '🙏 I understand you need emergency help. Please describe your situation more clearly, or call the national emergency number:<br><br>🆘 <strong>Nepal Emergency Hotline: 112</strong><br>👮 Police: 100 &nbsp;|&nbsp; 🚑 Ambulance: 102 &nbsp;|&nbsp; 🔥 Fire: 101',
+    contacts: [{name:'National Emergency',num:'112'},{name:'Police',num:'100'}]
+  };
+}
+
+function addMsg(text, isUser) {
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (isUser ? 'msg-user' : 'msg-bot');
+  div.innerHTML = text;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function addContacts(contacts, color) {
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;flex-direction:column;gap:6px;align-self:flex-start;width:85%';
+  div.innerHTML = contacts.map(c => `
+    <a href="tel:${c.num}" style="background:${color||'#c0392b'};color:white;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;text-decoration:none">
+      <span>${c.name}</span><span>📞 ${c.num}</span>
+    </a>
+  `).join('');
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendMsg() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  addMsg(msg, true);
+
+  const typing = document.createElement('div');
+  typing.className = 'msg-typing';
+  typing.textContent = '⏳ Analyzing your emergency...';
+  typing.id = 'typingIndicator';
+  document.getElementById('chatArea').appendChild(typing);
+
+  setTimeout(() => {
+    const t = document.getElementById('typingIndicator');
+    if (t) t.remove();
+    const res = getAIResponse(msg);
+    addMsg(res.reply, false);
+    if (res.contacts && res.contacts.length) addContacts(res.contacts, '#c0392b');
+  }, 1200);
+}
+
+function sendQuick(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendMsg();
+}
+</script>
+</body>
+</html>
